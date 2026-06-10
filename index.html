@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Accounts">
+<meta name="theme-color" content="#2563eb">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-180.png">
+<link rel="icon" type="image/png" href="./icon-180.png">
+<title>Personal Accounts</title>
+<style>
+  :root{
+    --bg:#f3f4f6; --card:#fff; --ink:#1f2937; --muted:#6b7280;
+    --border:#e5e7eb; --blue:#2563eb; --green:#16a34a; --red:#dc2626;
+    --purple:#7c3aed; --teal:#0d9488; --amber:#d97706; --sel:#dbeafe;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    padding-bottom:calc(64px + env(safe-area-inset-bottom));
+  }
+  header{
+    position:sticky; top:0; z-index:10; background:var(--bg);
+    padding:calc(10px + env(safe-area-inset-top)) 16px 8px;
+    display:flex; align-items:baseline; gap:8px;
+  }
+  header h1{font-size:19px; margin:0}
+  header .sub{font-size:11px; color:var(--muted)}
+  main{padding:0 12px}
+  .page{display:none}
+  .page.active{display:block}
+
+  .card{background:var(--card); border:1px solid var(--border);
+    border-radius:14px; padding:12px 14px; margin-bottom:10px}
+  .hero{padding:16px}
+  .hero .t{font-size:11px; font-weight:700; letter-spacing:.4px; color:var(--muted)}
+  .hero .v{font-size:30px; font-weight:800; margin-top:2px}
+  .grid{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px}
+  .grid .card{margin:0; padding:10px 12px}
+  .stat .t{font-size:10px; font-weight:700; letter-spacing:.4px; color:var(--muted)}
+  .stat .v{font-size:17px; font-weight:700; margin-top:2px}
+  .strip{height:4px; width:30px; border-radius:2px; margin-bottom:6px}
+
+  h2{font-size:14px; margin:14px 4px 8px}
+  .row{display:flex; align-items:center; gap:10px; padding:9px 2px;
+    border-bottom:1px solid var(--border)}
+  .row:last-child{border-bottom:0}
+  .row .mid{flex:1; min-width:0}
+  .row .d1{font-size:14px; font-weight:600; white-space:nowrap;
+    overflow:hidden; text-overflow:ellipsis}
+  .row .d2{font-size:11px; color:var(--muted); white-space:nowrap;
+    overflow:hidden; text-overflow:ellipsis}
+  .row .amt{font-weight:700; font-size:14px; white-space:nowrap}
+  .row .del{border:0; background:#fee2e2; color:var(--red); font-size:13px;
+    border-radius:8px; padding:6px 9px}
+  .empty{color:var(--muted); font-size:13px; text-align:center; padding:18px 0}
+
+  .chips{display:flex; gap:6px; overflow-x:auto; padding:2px;
+    -webkit-overflow-scrolling:touch; margin-bottom:10px}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{border:1px solid var(--border); background:#fff; color:var(--ink);
+    font-size:13px; font-weight:600; padding:8px 13px; border-radius:999px;
+    white-space:nowrap}
+  .chip.on{background:var(--blue); border-color:var(--blue); color:#fff}
+
+  label{display:block; font-size:11px; font-weight:700; color:var(--muted);
+    margin:10px 2px 4px}
+  input,select{
+    width:100%; font-size:16px; padding:11px 12px; color:var(--ink);
+    border:1px solid var(--border); border-radius:10px; background:#fff;
+    appearance:none; -webkit-appearance:none;
+  }
+  .two{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  .save{width:100%; margin-top:16px; background:var(--blue); color:#fff;
+    font-size:16px; font-weight:700; border:0; border-radius:12px; padding:14px}
+  .save:active{background:#1d4ed8}
+  .btn2{width:100%; margin-top:8px; background:#e8eaee; color:var(--ink);
+    font-size:14px; font-weight:700; border:0; border-radius:12px; padding:12px}
+  .btn-danger{background:#fee2e2; color:var(--red)}
+  .hint{font-size:12px; color:var(--muted); margin-top:10px; line-height:1.45}
+
+  .searchbar{display:flex; gap:8px; margin-bottom:10px}
+  .searchbar input{flex:1}
+
+  .bar-row{display:flex; align-items:center; gap:8px; padding:6px 0}
+  .bar-row .n{width:104px; font-size:12px; white-space:nowrap;
+    overflow:hidden; text-overflow:ellipsis}
+  .bar-row .track{flex:1; height:14px; border-radius:7px; background:#f1f2f4;
+    overflow:hidden}
+  .bar-row .fill{height:100%; border-radius:7px}
+  .bar-row .a{font-size:11px; color:var(--muted); width:64px; text-align:right}
+
+  .mchart{display:flex; gap:6px; align-items:flex-end; height:120px;
+    padding:8px 2px 0}
+  .mcol{flex:1; display:flex; flex-direction:column; align-items:center; gap:3px}
+  .mbars{display:flex; gap:2px; align-items:flex-end; height:96px; width:100%;
+    justify-content:center}
+  .mbar{width:38%; max-width:16px; border-radius:3px 3px 0 0}
+  .mlab{font-size:9px; color:var(--muted); white-space:nowrap}
+
+  .acct-group{font-size:11px; font-weight:800; letter-spacing:.5px;
+    color:var(--muted); padding:10px 2px 2px}
+  .banner{background:#fef3c7; border:1px solid #fde68a; color:#92400e;
+    border-radius:12px; padding:10px 12px; font-size:12.5px; margin-bottom:10px}
+
+  nav{
+    position:fixed; bottom:0; left:0; right:0; z-index:10;
+    display:flex; background:#fff; border-top:1px solid var(--border);
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  nav button{
+    flex:1; border:0; background:none; padding:8px 0 6px; color:var(--muted);
+    font-size:10px; font-weight:600;
+  }
+  nav button .ic{display:block; font-size:20px; line-height:1.25}
+  nav button.on{color:var(--blue)}
+
+  #toast{
+    position:fixed; left:50%; bottom:calc(84px + env(safe-area-inset-bottom));
+    transform:translateX(-50%) translateY(20px); background:#111827; color:#fff;
+    font-size:13px; font-weight:600; padding:10px 18px; border-radius:999px;
+    opacity:0; transition:all .25s; pointer-events:none; max-width:86vw;
+    text-align:center; z-index:30;
+  }
+  #toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+  .green{color:var(--green)} .red{color:var(--red)}
+
+  #lock{position:fixed; inset:0; background:var(--bg); z-index:50;
+    display:none; flex-direction:column; align-items:center;
+    justify-content:center; gap:14px; padding:24px}
+  #lock.show{display:flex}
+  #lock input{max-width:200px; text-align:center; font-size:24px;
+    letter-spacing:8px}
+</style>
+</head>
+<body>
+<div id="lock">
+  <div style="font-size:40px">₹</div>
+  <div style="font-weight:700">Enter PIN</div>
+  <input id="lockPin" inputmode="numeric" maxlength="8" autocomplete="off">
+  <button class="save" style="max-width:200px" onclick="App.tryUnlock()">Unlock</button>
+</div>
+
+<header>
+  <h1>₹ Personal Accounts</h1>
+  <span class="sub">on this phone · offline</span>
+</header>
+
+<main>
+  <!-- HOME -->
+  <section class="page active" id="page-home">
+    <div id="backupBanner"></div>
+    <div class="card hero">
+      <div class="strip" style="background:var(--blue)"></div>
+      <div class="t">NET WORTH</div>
+      <div class="v" id="h-networth">—</div>
+      <div id="h-asof" style="font-size:11px;color:var(--muted)"></div>
+    </div>
+    <div class="grid">
+      <div class="card stat"><div class="strip" style="background:var(--green)"></div><div class="t">ASSETS</div><div class="v" id="h-assets">—</div></div>
+      <div class="card stat"><div class="strip" style="background:var(--red)"></div><div class="t">LIABILITIES</div><div class="v" id="h-liab">—</div></div>
+      <div class="card stat"><div class="strip" style="background:var(--teal)"></div><div class="t">CASH + BANK</div><div class="v" id="h-cash">—</div></div>
+      <div class="card stat"><div class="strip" style="background:var(--purple)"></div><div class="t">INVESTMENTS</div><div class="v" id="h-invest">—</div></div>
+      <div class="card stat"><div class="strip" style="background:var(--green)"></div><div class="t">INCOME (MONTH)</div><div class="v green" id="h-inc">—</div></div>
+      <div class="card stat"><div class="strip" style="background:var(--red)"></div><div class="t">EXPENSE (MONTH)</div><div class="v red" id="h-exp">—</div></div>
+    </div>
+    <div class="card stat">
+      <div class="t">SAVED THIS MONTH (income − expense)</div>
+      <div class="v" id="h-saved">—</div>
+    </div>
+    <h2>People</h2>
+    <div class="card" id="h-people"><div class="empty">No dues — all settled</div></div>
+    <h2>Recent</h2>
+    <div class="card" id="h-recent"><div class="empty">Nothing yet</div></div>
+  </section>
+
+  <!-- ADD -->
+  <section class="page" id="page-add">
+    <div class="chips" id="kindChips"></div>
+    <div class="card">
+      <form id="addForm" autocomplete="off">
+        <div class="two">
+          <div><label>Date</label><input type="date" id="f-date"></div>
+          <div><label>Amount (₹)</label>
+            <input id="f-amount" inputmode="decimal" placeholder="0.00"></div>
+        </div>
+        <div id="f-slot1"></div>
+        <div id="f-slot2"></div>
+        <label>Note</label><input id="f-note" placeholder="optional">
+        <button class="save" type="submit">Save</button>
+        <div class="hint" id="f-hint"></div>
+      </form>
+    </div>
+    <datalist id="peopleList"></datalist>
+  </section>
+
+  <!-- HISTORY -->
+  <section class="page" id="page-history">
+    <div class="chips" id="rangeChips">
+      <button class="chip on" data-r="month">This month</button>
+      <button class="chip" data-r="90">Last 90 days</button>
+      <button class="chip" data-r="year">This year</button>
+      <button class="chip" data-r="all">All</button>
+    </div>
+    <div class="searchbar"><input id="searchBox" placeholder="Search description…"></div>
+    <div class="card" id="txnList"><div class="empty">No transactions</div></div>
+  </section>
+
+  <!-- INSIGHTS -->
+  <section class="page" id="page-insights">
+    <div class="chips" id="insChips">
+      <button class="chip on" data-r="month">This month</button>
+      <button class="chip" data-r="3m">3 months</button>
+      <button class="chip" data-r="year">This year</button>
+      <button class="chip" data-r="all">All</button>
+    </div>
+    <div class="grid">
+      <div class="card stat"><div class="t">INCOME</div><div class="v green" id="i-inc">—</div></div>
+      <div class="card stat"><div class="t">EXPENSE</div><div class="v red" id="i-exp">—</div></div>
+      <div class="card stat"><div class="t">NET SAVED</div><div class="v" id="i-net">—</div></div>
+      <div class="card stat"><div class="t">AVG EXPENSE / DAY</div><div class="v" id="i-avg">—</div></div>
+    </div>
+    <h2>Where the money went</h2>
+    <div class="card" id="i-cats"><div class="empty">No expenses in this period</div></div>
+    <h2>Income vs expense (6 months)</h2>
+    <div class="card">
+      <div class="mchart" id="i-months"></div>
+      <div style="display:flex;gap:14px;justify-content:center;padding:6px 0 2px">
+        <span style="font-size:11px;color:var(--muted)">
+          <span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--green)"></span> Income</span>
+        <span style="font-size:11px;color:var(--muted)">
+          <span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--red)"></span> Expense</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- MORE: accounts + backup + settings -->
+  <section class="page" id="page-more">
+    <h2>Accounts &amp; balances</h2>
+    <div class="card" id="acctList"></div>
+
+    <h2>New account</h2>
+    <div class="card">
+      <form id="acctForm" autocomplete="off">
+        <label>Name</label><input id="a-name" placeholder="e.g. HDFC Bank">
+        <div class="two">
+          <div><label>Type</label>
+            <select id="a-type">
+              <option value="ASSET">Asset (bank/cash/investment)</option>
+              <option value="LIABILITY">Liability (card/loan)</option>
+              <option value="INCOME">Income source</option>
+              <option value="EXPENSE">Expense category</option>
+            </select></div>
+          <div><label>Sub-type</label><select id="a-sub"></select></div>
+        </div>
+        <div id="a-ob-wrap">
+          <label>Opening balance (₹, optional)</label>
+          <input id="a-ob" inputmode="decimal" placeholder="0.00">
+        </div>
+        <button class="save" type="submit">Add account</button>
+      </form>
+    </div>
+
+    <h2>Set opening balance</h2>
+    <div class="card">
+      <label>Account</label><select id="ob-acct"></select>
+      <label>Balance you already had (₹)</label>
+      <input id="ob-amt" inputmode="decimal" placeholder="0.00">
+      <button class="btn2" onclick="App.saveOpening()">Save opening balance</button>
+      <div class="hint">What you already had before you started this app —
+        booked against Opening Balance Equity, so the books stay balanced.</div>
+    </div>
+
+    <h2>Backup &amp; transfer</h2>
+    <div class="card">
+      <div class="hint" id="backupInfo" style="margin:0 0 4px"></div>
+      <button class="btn2" onclick="App.backupJson()">⬇ Save backup (JSON)</button>
+      <button class="btn2" onclick="App.exportCsv()">⬇ Export CSV for the PC app</button>
+      <button class="btn2" onclick="document.getElementById('restoreFile').click()">⬆ Restore from backup…</button>
+      <input type="file" id="restoreFile" accept=".json,application/json" style="display:none">
+      <div class="hint">Backups save to Files/iCloud via the share sheet. The CSV
+        opens in the desktop app via <i>Transactions ▸ Import CSV</i>.</div>
+    </div>
+
+    <h2>Security</h2>
+    <div class="card">
+      <button class="btn2" id="pinBtn" onclick="App.togglePin()">Set app PIN…</button>
+      <div class="hint">Casual lock for prying eyes. Data stays unencrypted on
+        this phone — your phone's own passcode is the real protection.</div>
+    </div>
+
+    <h2>Danger zone</h2>
+    <div class="card">
+      <button class="btn2 btn-danger" onclick="App.eraseAll()">Erase ALL transactions…</button>
+      <div class="hint" id="storeInfo"></div>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button data-page="home" class="on"><span class="ic">🏠</span>Home</button>
+  <button data-page="add"><span class="ic">➕</span>Add</button>
+  <button data-page="history"><span class="ic">🧾</span>History</button>
+  <button data-page="insights"><span class="ic">📊</span>Insights</button>
+  <button data-page="more"><span class="ic">⚙️</span>More</button>
+</nav>
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* ===================================================================
+   Engine: double-entry bookkeeping on integer paise, persisted locally.
+   Same rules as the desktop app: ASSET/EXPENSE are debit-normal,
+   LIABILITY/EQUITY/INCOME credit-normal; every txn balances.
+   =================================================================== */
+const Money = {
+  parse(text) {
+    let s = String(text == null ? "" : text).trim()
+      .replace(/₹/g, "").replace(/,/g, "").replace(/ /g, "");
+    if (!s || s === "-" || s === "." ) throw new Error("Enter an amount.");
+    if (!/^-?\d*(\.\d*)?$/.test(s)) throw new Error("Not a number: " + text);
+    const neg = s.startsWith("-");
+    if (neg) s = s.slice(1);
+    const [ip, fpRaw] = s.split(".");
+    const fp = (fpRaw || "") + "000";
+    let paise = (parseInt(ip || "0", 10) * 100) + parseInt(fp.slice(0, 2), 10);
+    if (parseInt(fp[2], 10) >= 5) paise += 1;          // half-up on 3rd digit
+    return neg ? -paise : paise;
+  },
+  fmt(paise) {
+    const v = (paise || 0) / 100;
+    return new Intl.NumberFormat("en-IN", {style: "currency", currency: "INR",
+      minimumFractionDigits: 2, maximumFractionDigits: 2}).format(v);
+  },
+  short(paise) {
+    const r = Math.abs(paise || 0) / 100, sign = (paise < 0 ? "-" : "");
+    if (r >= 1e7) return sign + "₹" + (r / 1e7).toFixed(2) + " Cr";
+    if (r >= 1e5) return sign + "₹" + (r / 1e5).toFixed(2) + " L";
+    if (r >= 1e3) return sign + "₹" + (r / 1e3).toFixed(1) + " K";
+    return sign + "₹" + r.toFixed(0);
+  },
+};
+
+const DEBIT_NORMAL = {ASSET: 1, EXPENSE: 1};
+const KIND_LABELS = {EXPENSE:"Expense", INCOME:"Income", TRANSFER:"Transfer",
+  LEND:"Lend", BORROW:"Borrow", COLLECT:"Collect", SETTLE:"Settle",
+  OPENING:"Opening balance", JOURNAL:"Journal"};
+
+const DEFAULT_ACCOUNTS = [
+  ["Cash","ASSET","CASH",10], ["Bank - Savings","ASSET","BANK",11],
+  ["Stocks","ASSET","STOCK",12], ["Fixed Deposits","ASSET","FD",13],
+  ["Mutual Funds","ASSET","MUTUAL_FUND",14],
+  ["Accounts Receivable","ASSET","RECEIVABLE",19],
+  ["Credit Card","LIABILITY","CREDIT_CARD",20], ["Loans","LIABILITY","LOAN",21],
+  ["Accounts Payable","LIABILITY","PAYABLE",29],
+  ["Opening Balance Equity","EQUITY","OPENING",30],
+  ["Salary","INCOME","OTHER",40], ["Interest Income","INCOME","OTHER",41],
+  ["Dividend Income","INCOME","OTHER",42], ["Capital Gains","INCOME","OTHER",43],
+  ["Other Income","INCOME","OTHER",44],
+  ["Food & Dining","EXPENSE","OTHER",50], ["Groceries","EXPENSE","OTHER",51],
+  ["Rent","EXPENSE","OTHER",52], ["Utilities","EXPENSE","OTHER",53],
+  ["Transport & Fuel","EXPENSE","OTHER",54], ["Shopping","EXPENSE","OTHER",55],
+  ["Health & Medical","EXPENSE","OTHER",56], ["Entertainment","EXPENSE","OTHER",57],
+  ["Education","EXPENSE","OTHER",58], ["Travel","EXPENSE","OTHER",59],
+  ["Insurance","EXPENSE","OTHER",60], ["Taxes & Fees","EXPENSE","OTHER",61],
+  ["Miscellaneous","EXPENSE","OTHER",62],
+];
+
+const Books = {
+  KEY: "pa_books_v1",
+  data: null,
+
+  todayISO() { return new Date().toISOString().slice(0, 10); },
+
+  load() {
+    try { this.data = JSON.parse(localStorage.getItem(this.KEY)); }
+    catch (e) { this.data = null; }
+    if (!this.data || this.data.version !== 1) this.seed();
+    return this.data;
+  },
+  seed() {
+    const ts = new Date().toISOString();
+    this.data = {version: 1, accounts: [], txns: [], entries: [],
+      meta: {nextAccountId: 1, nextTxnId: 1, nextEntryId: 1,
+             booksStart: this.todayISO(), currency: "INR",
+             createdAt: ts, lastBackupAt: null, pin: null}};
+    for (const [name, type, sub, so] of DEFAULT_ACCOUNTS) {
+      this.data.accounts.push({id: this.data.meta.nextAccountId++, name,
+        type, subtype: sub, parentId: null, isActive: 1, sortOrder: so});
+    }
+    this.save();
+  },
+  save() { localStorage.setItem(this.KEY, JSON.stringify(this.data)); },
+
+  // ---- accounts ----
+  account(id) { return this.data.accounts.find(a => a.id === id) || null; },
+  bySubtype(sub) { return this.data.accounts.find(a => a.subtype === sub) || null; },
+  accounts(types) {
+    let rows = this.data.accounts.slice();
+    if (types) rows = rows.filter(a => types.includes(a.type));
+    rows.sort((a, b) => (a.sortOrder - b.sortOrder) || a.name.localeCompare(b.name));
+    return rows;
+  },
+  paymentAccounts() {
+    return this.accounts(["ASSET", "LIABILITY"]).filter(a =>
+      !["RECEIVABLE", "PAYABLE"].includes(a.subtype) && a.isActive && !a.parentId);
+  },
+  expenseAccounts() { return this.accounts(["EXPENSE"]).filter(a => a.isActive); },
+  incomeAccounts() { return this.accounts(["INCOME"]).filter(a => a.isActive); },
+
+  createAccount(name, type, subtype, parentId) {
+    name = (name || "").trim();
+    if (!name) throw new Error("Account name is required.");
+    if (this.data.accounts.some(a =>
+        a.name.toLowerCase() === name.toLowerCase() &&
+        (a.parentId || null) === (parentId || null)))
+      throw new Error("An account named '" + name + "' already exists.");
+    const acc = {id: this.data.meta.nextAccountId++, name, type,
+      subtype: subtype || "OTHER", parentId: parentId || null,
+      isActive: 1, sortOrder: 100};
+    this.data.accounts.push(acc);
+    this.save();
+    return acc;
+  },
+  partyAccount(person, side) {           // side: RECEIVABLE | PAYABLE
+    person = (person || "").trim();
+    if (!person) throw new Error("Please enter the person's name.");
+    const parent = this.bySubtype(side);
+    const hit = this.data.accounts.find(a => a.parentId === parent.id &&
+      a.name.toLowerCase() === person.toLowerCase());
+    if (hit) return hit;
+    return this.createAccount(person,
+      side === "RECEIVABLE" ? "ASSET" : "LIABILITY", side, parent.id);
+  },
+  partyNames(side) {
+    const parent = this.bySubtype(side);
+    return this.data.accounts.filter(a => a.parentId === parent.id)
+      .map(a => a.name).sort();
+  },
+
+  // ---- posting ----
+  post(date, desc, lines, kind) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error("Bad date: " + date);
+    if (lines.length < 2) throw new Error("A transaction needs two lines.");
+    let td = 0, tc = 0;
+    for (const [aid, d, c] of lines) {
+      if (d < 0 || c < 0) throw new Error("Amounts cannot be negative.");
+      if (d > 0 && c > 0) throw new Error("A line cannot debit and credit.");
+      if (d === 0 && c === 0) throw new Error("Empty line.");
+      if (!this.account(aid)) throw new Error("Unknown account id " + aid);
+      td += d; tc += c;
+    }
+    if (td !== tc) throw new Error("Debits and credits must be equal.");
+    if (td === 0) throw new Error("Transaction total cannot be zero.");
+    const t = {id: this.data.meta.nextTxnId++, date, description: desc || "",
+      kind: kind || "JOURNAL", createdAt: new Date().toISOString()};
+    this.data.txns.push(t);
+    for (const [aid, d, c] of lines) {
+      this.data.entries.push({id: this.data.meta.nextEntryId++, txnId: t.id,
+        accountId: aid, debit: d, credit: c});
+    }
+    this.save();
+    return t.id;
+  },
+  deleteTxn(id) {
+    this.data.entries = this.data.entries.filter(e => e.txnId !== id);
+    this.data.txns = this.data.txns.filter(t => t.id !== id);
+    this.save();
+  },
+
+  expense(date, amt, catId, fromId, note) {
+    return this.post(date, note, [[catId, amt, 0], [fromId, 0, amt]], "EXPENSE");
+  },
+  income(date, amt, srcId, toId, note) {
+    return this.post(date, note, [[toId, amt, 0], [srcId, 0, amt]], "INCOME");
+  },
+  transfer(date, amt, fromId, toId, note) {
+    if (fromId === toId) throw new Error("From and To accounts must be different.");
+    return this.post(date, note, [[toId, amt, 0], [fromId, 0, amt]], "TRANSFER");
+  },
+  lend(date, amt, person, fromId, note) {
+    const p = this.partyAccount(person, "RECEIVABLE");
+    return this.post(date, note || ("Lent to " + person),
+      [[p.id, amt, 0], [fromId, 0, amt]], "LEND");
+  },
+  borrow(date, amt, person, toId, note) {
+    const p = this.partyAccount(person, "PAYABLE");
+    return this.post(date, note || ("Borrowed from " + person),
+      [[toId, amt, 0], [p.id, 0, amt]], "BORROW");
+  },
+  collect(date, amt, person, toId, note) {
+    const p = this.partyAccount(person, "RECEIVABLE");
+    return this.post(date, note || ("Collected from " + person),
+      [[toId, amt, 0], [p.id, 0, amt]], "COLLECT");
+  },
+  settle(date, amt, person, fromId, note) {
+    const p = this.partyAccount(person, "PAYABLE");
+    return this.post(date, note || ("Settled with " + person),
+      [[p.id, amt, 0], [fromId, 0, amt]], "SETTLE");
+  },
+  setOpening(accountId, paise) {
+    const acc = this.account(accountId);
+    const obe = this.bySubtype("OPENING");
+    // drop any prior opening txns touching this account
+    const old = new Set(this.data.txns.filter(t => t.kind === "OPENING" &&
+      this.data.entries.some(e => e.txnId === t.id && e.accountId === accountId))
+      .map(t => t.id));
+    this.data.entries = this.data.entries.filter(e => !old.has(e.txnId));
+    this.data.txns = this.data.txns.filter(t => !old.has(t.id));
+    if (paise > 0) {
+      const lines = DEBIT_NORMAL[acc.type]
+        ? [[accountId, paise, 0], [obe.id, 0, paise]]
+        : [[obe.id, paise, 0], [accountId, 0, paise]];
+      this.post(this.data.meta.booksStart, "Opening balance", lines, "OPENING");
+    } else {
+      this.save();
+    }
+  },
+  eraseAll() {
+    const n = this.data.txns.length;
+    this.data.txns = []; this.data.entries = [];
+    const ar = this.bySubtype("RECEIVABLE").id, ap = this.bySubtype("PAYABLE").id;
+    this.data.accounts = this.data.accounts.filter(a =>
+      !(a.parentId === ar || a.parentId === ap));
+    this.save();
+    return n;
+  },
+
+  // ---- queries ----
+  signed(type, d, c) { return DEBIT_NORMAL[type] ? d - c : c - d; },
+  balances(start, end) {
+    const dateOf = {};
+    for (const t of this.data.txns) dateOf[t.id] = t.date;
+    const sums = {};
+    for (const e of this.data.entries) {
+      const dt = dateOf[e.txnId];
+      if (start && dt < start) continue;
+      if (end && dt > end) continue;
+      const s = sums[e.accountId] || (sums[e.accountId] = {d: 0, c: 0});
+      s.d += e.debit; s.c += e.credit;
+    }
+    return this.data.accounts.map(a => {
+      const s = sums[a.id] || {d: 0, c: 0};
+      return {...a, balance: this.signed(a.type, s.d, s.c)};
+    });
+  },
+  balance(accountId, end) {
+    const row = this.balances(null, end).find(r => r.id === accountId);
+    return row ? row.balance : 0;
+  },
+  totals(start, end) {
+    const t = {ASSET: 0, LIABILITY: 0, EQUITY: 0, INCOME: 0, EXPENSE: 0};
+    for (const r of this.balances(start, end)) t[r.type] += r.balance;
+    return t;
+  },
+  pnl(start, end) {
+    const rows = this.balances(start, end).filter(r =>
+      (r.type === "INCOME" || r.type === "EXPENSE") && r.balance !== 0);
+    const income = rows.filter(r => r.type === "INCOME")
+      .sort((a, b) => b.balance - a.balance);
+    const expense = rows.filter(r => r.type === "EXPENSE")
+      .sort((a, b) => b.balance - a.balance);
+    const it = income.reduce((s, r) => s + r.balance, 0);
+    const et = expense.reduce((s, r) => s + r.balance, 0);
+    return {income, expense, incomeTotal: it, expenseTotal: et, net: it - et};
+  },
+  expenseByCategory(start, end, top) {
+    let rows = this.balances(start, end)
+      .filter(r => r.type === "EXPENSE" && r.balance > 0)
+      .sort((a, b) => b.balance - a.balance);
+    return top ? rows.slice(0, top) : rows;
+  },
+  monthlySeries(monthsBack, endDate) {
+    endDate = endDate || this.todayISO();
+    let y = +endDate.slice(0, 4), m = +endDate.slice(5, 7);
+    const months = [];
+    for (let i = 0; i < monthsBack; i++) {
+      months.push([y, m]);
+      if (--m === 0) { m = 12; y--; }
+    }
+    months.reverse();
+    const dateOf = {}, kindByAcc = {};
+    for (const t of this.data.txns) dateOf[t.id] = t.date;
+    for (const a of this.data.accounts) kindByAcc[a.id] = a.type;
+    const bucket = {};
+    for (const e of this.data.entries) {
+      const type = kindByAcc[e.accountId];
+      if (type !== "INCOME" && type !== "EXPENSE") continue;
+      const ym = dateOf[e.txnId].slice(0, 7);
+      const b = bucket[ym] || (bucket[ym] = {INCOME: 0, EXPENSE: 0});
+      b[type] += this.signed(type, e.debit, e.credit);
+    }
+    const names = ["Jan","Feb","Mar","Apr","May","Jun",
+                   "Jul","Aug","Sep","Oct","Nov","Dec"];
+    return months.map(([yy, mm]) => {
+      const ym = yy + "-" + String(mm).padStart(2, "0");
+      const b = bucket[ym] || {INCOME: 0, EXPENSE: 0};
+      return {label: names[mm - 1] + " " + String(yy).slice(2),
+              income: b.INCOME, expense: b.EXPENSE};
+    });
+  },
+  parties(side) {
+    const parent = this.bySubtype(side);
+    return this.balances().filter(r => r.parentId === parent.id)
+      .sort((a, b) => b.balance - a.balance);
+  },
+  listTxns(opts) {
+    opts = opts || {};
+    const nameOf = {};
+    for (const a of this.data.accounts) nameOf[a.id] = a.name;
+    let rows = this.data.txns.slice();
+    if (opts.start) rows = rows.filter(t => t.date >= opts.start);
+    if (opts.end) rows = rows.filter(t => t.date <= opts.end);
+    if (opts.text) {
+      const q = opts.text.toLowerCase();
+      rows = rows.filter(t => (t.description || "").toLowerCase().includes(q));
+    }
+    rows.sort((a, b) => (b.date.localeCompare(a.date)) || (b.id - a.id));
+    if (opts.limit) rows = rows.slice(0, opts.limit);
+    return rows.map(t => {
+      const es = this.data.entries.filter(e => e.txnId === t.id);
+      const debits = es.filter(e => e.debit > 0).map(e => nameOf[e.accountId]);
+      const credits = es.filter(e => e.credit > 0).map(e => nameOf[e.accountId]);
+      return {id: t.id, date: t.date, kind: KIND_LABELS[t.kind] || t.kind,
+        rawKind: t.kind, description: t.description,
+        total: es.reduce((s, e) => s + e.debit, 0),
+        summary: credits.join(" + ") + "  →  " + debits.join(" + "),
+        debits, credits};
+    });
+  },
+  trialBalanced() {
+    let d = 0, c = 0;
+    for (const e of this.data.entries) { d += e.debit; c += e.credit; }
+    return d === c;
+  },
+
+  // ---- export ----
+  exportCsv() {
+    const q = (s) => '"' + String(s == null ? "" : s).replace(/"/g, '""') + '"';
+    const nameOf = {}, parentOf = {};
+    for (const a of this.data.accounts) {
+      nameOf[a.id] = a.name; parentOf[a.id] = a.parentId;
+    }
+    const lines = [["Date","Type","Amount","From","To","Note"].map(q).join(",")];
+    const sorted = this.data.txns.slice()
+      .sort((a, b) => a.date.localeCompare(b.date) || (a.id - b.id));
+    for (const t of sorted) {
+      const es = this.data.entries.filter(e => e.txnId === t.id);
+      const deb = es.find(e => e.debit > 0), cre = es.find(e => e.credit > 0);
+      if (!deb || !cre) continue;
+      const amt = (es.reduce((s, e) => s + e.debit, 0) / 100).toFixed(2);
+      let type = KIND_LABELS[t.kind] || "Journal", from = "", to = "";
+      switch (t.kind) {
+        case "EXPENSE": from = nameOf[cre.accountId]; to = nameOf[deb.accountId]; break;
+        case "INCOME":  from = nameOf[cre.accountId]; to = nameOf[deb.accountId]; break;
+        case "TRANSFER":from = nameOf[cre.accountId]; to = nameOf[deb.accountId]; break;
+        case "LEND":    from = nameOf[cre.accountId]; to = nameOf[deb.accountId]; break;
+        case "SETTLE":  from = nameOf[cre.accountId]; to = nameOf[deb.accountId]; break;
+        case "BORROW":  from = nameOf[cre.accountId]; to = nameOf[deb.accountId]; break;
+        case "COLLECT": from = nameOf[cre.accountId]; to = nameOf[deb.accountId]; break;
+        case "OPENING": {
+          const obe = this.bySubtype("OPENING").id;
+          const target = (deb.accountId === obe) ? cre.accountId : deb.accountId;
+          from = ""; to = nameOf[target]; break;
+        }
+        default: continue;     // multi-line journals can't round-trip via CSV
+      }
+      lines.push([t.date, type, amt, from, to, t.description].map(q).join(","));
+    }
+    return lines.join("\r\n");
+  },
+};
+
+/* =================== UI =================== */
+const $ = (id) => document.getElementById(id);
+const esc = (s) => (s || "").replace(/[&<>"]/g,
+  c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const COLORS = ["#2563eb","#16a34a","#d97706","#dc2626","#7c3aed","#0d9488",
+  "#db2777","#65a30d","#0891b2","#9333ea","#ca8a04","#e11d48"];
+let toastTimer;
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+}
+function rangeDates(key) {
+  const now = new Date(), iso = (d) => d.toISOString().slice(0, 10);
+  const today = iso(now);
+  if (key === "month") return [today.slice(0, 8) + "01", today];
+  if (key === "90") {
+    const d = new Date(now); d.setDate(d.getDate() - 90); return [iso(d), today];
+  }
+  if (key === "3m") {
+    const d = new Date(now.getFullYear(), now.getMonth() - 2, 1);
+    return [iso(d), today];
+  }
+  if (key === "year") return [today.slice(0, 4) + "-01-01", today];
+  return [null, null];
+}
+
+const App = {
+  kind: "EXPENSE",
+  histRange: "month",
+  insRange: "month",
+
+  // ---------- home ----------
+  renderHome() {
+    const b = Books.balances();
+    const sum = (f) => b.filter(f).reduce((s, r) => s + r.balance, 0);
+    const assets = sum(r => r.type === "ASSET");
+    const liab = sum(r => r.type === "LIABILITY");
+    const [ms, today] = [Books.todayISO().slice(0, 8) + "01", Books.todayISO()];
+    const pl = Books.pnl(ms, today);
+    const set = (id, v, cls) => {
+      $(id).textContent = Money.fmt(v);
+      if (cls !== undefined)
+        $(id).className = "v " + (v >= 0 ? "green" : "red");
+    };
+    set("h-networth", assets - liab, true);
+    $("h-asof").textContent = "as of " + today;
+    $("h-assets").textContent = Money.fmt(assets);
+    $("h-liab").textContent = Money.fmt(liab);
+    $("h-cash").textContent = Money.fmt(
+      sum(r => ["CASH","BANK"].includes(r.subtype)));
+    $("h-invest").textContent = Money.fmt(
+      sum(r => ["STOCK","FD","MUTUAL_FUND"].includes(r.subtype)));
+    $("h-inc").textContent = Money.fmt(pl.incomeTotal);
+    $("h-exp").textContent = Money.fmt(pl.expenseTotal);
+    set("h-saved", pl.net, true);
+
+    const recv = Books.parties("RECEIVABLE").filter(r => r.balance !== 0);
+    const pay = Books.parties("PAYABLE").filter(r => r.balance !== 0);
+    const ppl = [];
+    recv.forEach(p => ppl.push(
+      `<div class="row"><div class="mid"><div class="d1">${esc(p.name)}</div>` +
+      `<div class="d2">owes me</div></div>` +
+      `<div class="amt green">${Money.fmt(p.balance)}</div></div>`));
+    pay.forEach(p => ppl.push(
+      `<div class="row"><div class="mid"><div class="d1">${esc(p.name)}</div>` +
+      `<div class="d2">I owe</div></div>` +
+      `<div class="amt red">${Money.fmt(p.balance)}</div></div>`));
+    $("h-people").innerHTML = ppl.join("") ||
+      '<div class="empty">No dues — all settled</div>';
+
+    $("h-recent").innerHTML = Books.listTxns({limit: 8}).map(t =>
+      `<div class="row"><div class="mid">` +
+      `<div class="d1">${esc(t.description) || esc(t.kind)}</div>` +
+      `<div class="d2">${t.date} · ${esc(t.summary)}</div></div>` +
+      `<div class="amt">${Money.fmt(t.total)}</div></div>`).join("") ||
+      '<div class="empty">Nothing yet</div>';
+
+    // backup nag
+    const meta = Books.data.meta;
+    const days = meta.lastBackupAt
+      ? Math.floor((Date.now() - new Date(meta.lastBackupAt)) / 864e5) : null;
+    $("backupBanner").innerHTML =
+      (Books.data.txns.length > 0 && (days === null || days > 7))
+      ? `<div class="banner">📥 ${days === null ? "No backup yet" :
+         "Last backup " + days + " days ago"} — save one from the
+         <b>More</b> tab so your books survive a lost phone.</div>` : "";
+  },
+
+  // ---------- add ----------
+  KINDS: [["EXPENSE","Expense"],["INCOME","Income"],["TRANSFER","Transfer"],
+          ["LEND","Lend"],["BORROW","Borrow"],["COLLECT","Collect"],
+          ["SETTLE","Settle"]],
+  HINTS: {
+    EXPENSE:"Money you spent. Reduces the account you paid from.",
+    INCOME:"Money you received. Increases the account it lands in.",
+    TRANSFER:"Move between your own accounts: bank→FD, buy stocks, withdraw cash, pay card bill.",
+    LEND:"You gave money to someone — they now owe you.",
+    BORROW:"You received money from someone — you now owe them.",
+    COLLECT:"Someone paid back what they owed you.",
+    SETTLE:"You paid back what you owed someone.",
+  },
+  renderKindChips() {
+    $("kindChips").innerHTML = this.KINDS.map(([k, label]) =>
+      `<button type="button" class="chip ${k === this.kind ? "on" : ""}"
+        data-k="${k}">${label}</button>`).join("");
+    document.querySelectorAll("#kindChips .chip").forEach(c =>
+      c.onclick = () => { this.kind = c.dataset.k;
+                          this.renderKindChips(); this.renderForm(); });
+  },
+  selectHtml(id, label, rows, withBal) {
+    const opts = rows.map(r =>
+      `<option value="${r.id}">${esc(r.name)}${withBal ?
+        " — " + Money.short(Books.balance(r.id)) : ""}</option>`).join("");
+    return `<label>${label}</label><select id="${id}">${opts}</select>`;
+  },
+  renderForm() {
+    const pay = Books.paymentAccounts();
+    const s1 = $("f-slot1"), s2 = $("f-slot2");
+    if (this.kind === "EXPENSE") {
+      s1.innerHTML = this.selectHtml("f-a", "Category", Books.expenseAccounts());
+      s2.innerHTML = this.selectHtml("f-b", "Paid from", pay, true);
+    } else if (this.kind === "INCOME") {
+      s1.innerHTML = this.selectHtml("f-a", "Source", Books.incomeAccounts());
+      s2.innerHTML = this.selectHtml("f-b", "Deposit to", pay, true);
+    } else if (this.kind === "TRANSFER") {
+      s1.innerHTML = this.selectHtml("f-a", "From", pay, true);
+      s2.innerHTML = this.selectHtml("f-b", "To", pay, true);
+    } else {
+      const side = (this.kind === "LEND" || this.kind === "COLLECT")
+        ? "RECEIVABLE" : "PAYABLE";
+      $("peopleList").innerHTML = Books.partyNames(side)
+        .map(n => `<option value="${esc(n)}">`).join("");
+      const accLabel = (this.kind === "LEND" || this.kind === "SETTLE")
+        ? "From account" : "Into account";
+      s1.innerHTML = `<label>Person</label>
+        <input id="f-person" list="peopleList" placeholder="name">`;
+      s2.innerHTML = this.selectHtml("f-b", accLabel, pay, true);
+    }
+    $("f-hint").textContent = this.HINTS[this.kind];
+    if (!$("f-date").value) $("f-date").value = Books.todayISO();
+  },
+  saveEntry() {
+    try {
+      const date = $("f-date").value || Books.todayISO();
+      const amt = Money.parse($("f-amount").value);
+      if (amt <= 0) throw new Error("Enter an amount greater than zero.");
+      const note = $("f-note").value.trim();
+      const b = () => +$("f-b").value, a = () => +$("f-a").value;
+      const person = () => $("f-person").value;
+      if (this.kind === "EXPENSE") Books.expense(date, amt, a(), b(), note);
+      else if (this.kind === "INCOME") Books.income(date, amt, a(), b(), note);
+      else if (this.kind === "TRANSFER") Books.transfer(date, amt, a(), b(), note);
+      else if (this.kind === "LEND") Books.lend(date, amt, person(), b(), note);
+      else if (this.kind === "BORROW") Books.borrow(date, amt, person(), b(), note);
+      else if (this.kind === "COLLECT") Books.collect(date, amt, person(), b(), note);
+      else if (this.kind === "SETTLE") Books.settle(date, amt, person(), b(), note);
+      $("f-amount").value = ""; $("f-note").value = "";
+      toast("Saved ✓");
+      this.renderForm();          // refresh balances shown in pickers
+    } catch (e) { toast(e.message); }
+  },
+
+  // ---------- history ----------
+  renderTxns() {
+    const [start, end] = rangeDates(this.histRange);
+    const text = $("searchBox").value.trim() || null;
+    const rows = Books.listTxns({start, end, text, limit: 400});
+    $("txnList").innerHTML = rows.map(t =>
+      `<div class="row"><div class="mid">` +
+      `<div class="d1">${esc(t.description) || esc(t.kind)}</div>` +
+      `<div class="d2">${t.date} · ${esc(t.kind)} · ${esc(t.summary)}</div></div>` +
+      `<div class="amt">${Money.fmt(t.total)}</div>` +
+      `<button class="del" data-id="${t.id}">✕</button></div>`).join("") ||
+      '<div class="empty">No transactions</div>';
+    document.querySelectorAll("#txnList .del").forEach(b => b.onclick = () => {
+      if (!confirm("Delete this transaction permanently?")) return;
+      Books.deleteTxn(+b.dataset.id);
+      toast("Deleted");
+      this.renderTxns();
+    });
+  },
+
+  // ---------- insights ----------
+  renderInsights() {
+    const [start, end] = rangeDates(this.insRange);
+    const pl = Books.pnl(start, end);
+    $("i-inc").textContent = Money.fmt(pl.incomeTotal);
+    $("i-exp").textContent = Money.fmt(pl.expenseTotal);
+    $("i-net").textContent = Money.fmt(pl.net);
+    $("i-net").className = "v " + (pl.net >= 0 ? "green" : "red");
+    let days = 1;
+    if (start && end) {
+      days = Math.max(1, Math.round((new Date(end) - new Date(start)) / 864e5) + 1);
+    } else if (Books.data.txns.length) {
+      const ds = Books.data.txns.map(t => t.date).sort();
+      days = Math.max(1, Math.round(
+        (new Date(ds[ds.length - 1]) - new Date(ds[0])) / 864e5) + 1);
+    }
+    $("i-avg").textContent = Money.fmt(Math.round(pl.expenseTotal / days));
+
+    const cats = Books.expenseByCategory(start, end, 12);
+    const maxCat = Math.max(1, ...cats.map(c => c.balance));
+    $("i-cats").innerHTML = cats.map((c, i) =>
+      `<div class="bar-row"><div class="n">${esc(c.name)}</div>` +
+      `<div class="track"><div class="fill" style="width:` +
+      `${(100 * c.balance / maxCat).toFixed(1)}%;background:${COLORS[i % 12]}` +
+      `"></div></div><div class="a">${Money.short(c.balance)}</div></div>`
+    ).join("") || '<div class="empty">No expenses in this period</div>';
+
+    const months = Books.monthlySeries(6, end || undefined);
+    const maxM = Math.max(1, ...months.flatMap(m => [m.income, m.expense]));
+    $("i-months").innerHTML = months.map(m =>
+      `<div class="mcol"><div class="mbars">` +
+      `<div class="mbar" style="height:${Math.max(2, 96 * m.income / maxM)}px;` +
+      `background:var(--green)"></div>` +
+      `<div class="mbar" style="height:${Math.max(2, 96 * m.expense / maxM)}px;` +
+      `background:var(--red)"></div></div>` +
+      `<div class="mlab">${esc(m.label)}</div></div>`).join("");
+  },
+
+  // ---------- more: accounts ----------
+  SUBTYPES: {
+    ASSET: [["BANK","Bank"],["CASH","Cash"],["STOCK","Stocks"],["FD","Fixed deposit"],
+            ["MUTUAL_FUND","Mutual fund"],["OTHER","Other"]],
+    LIABILITY: [["CREDIT_CARD","Credit card"],["LOAN","Loan"],["OTHER","Other"]],
+    INCOME: [["OTHER","—"]], EXPENSE: [["OTHER","—"]],
+  },
+  renderMore() {
+    const groups = [["ASSET","ASSETS"],["LIABILITY","LIABILITIES"],
+                    ["INCOME","INCOME (all time)"],["EXPENSE","EXPENSES (all time)"]];
+    const bals = Books.balances();
+    const byId = {};
+    for (const r of bals) byId[r.id] = r;
+    let html = "";
+    for (const [type, label] of groups) {
+      const rows = bals.filter(r => r.type === type &&
+        (r.balance !== 0 || ["ASSET","LIABILITY"].includes(type)));
+      if (!rows.length) continue;
+      html += `<div class="acct-group">${label}</div>`;
+      for (const r of rows.filter(r => !r.parentId)) {
+        html += `<div class="row"><div class="mid"><div class="d1">${esc(r.name)}` +
+          `</div></div><div class="amt">${Money.fmt(r.balance)}</div></div>`;
+        for (const ch of rows.filter(x => x.parentId === r.id)) {
+          html += `<div class="row"><div class="mid"><div class="d1" ` +
+            `style="padding-left:14px;color:var(--muted)">• ${esc(ch.name)}` +
+            `</div></div><div class="amt">${Money.fmt(ch.balance)}</div></div>`;
+        }
+      }
+    }
+    $("acctList").innerHTML = html || '<div class="empty">No accounts</div>';
+
+    this.syncSubtypes();
+    const sel = $("ob-acct");
+    sel.innerHTML = Books.paymentAccounts().map(a =>
+      `<option value="${a.id}">${esc(a.name)} — now ` +
+      `${Money.short(byId[a.id] ? byId[a.id].balance : 0)}</option>`).join("");
+
+    const meta = Books.data.meta;
+    $("backupInfo").textContent = meta.lastBackupAt
+      ? "Last backup: " + meta.lastBackupAt.slice(0, 10)
+      : "No backup saved yet.";
+    $("pinBtn").textContent = meta.pin ? "Remove app PIN" : "Set app PIN…";
+    if (navigator.storage && navigator.storage.estimate) {
+      navigator.storage.estimate().then(est => {
+        $("storeInfo").textContent =
+          "Data lives only in this phone's browser storage" +
+          (App._persisted ? " (persistent)." : ".");
+      });
+    }
+  },
+  syncSubtypes() {
+    const t = $("a-type").value;
+    $("a-sub").innerHTML = this.SUBTYPES[t].map(([v, l]) =>
+      `<option value="${v}">${l}</option>`).join("");
+    $("a-ob-wrap").style.display =
+      (t === "ASSET" || t === "LIABILITY") ? "" : "none";
+  },
+  addAccount() {
+    try {
+      const acc = Books.createAccount($("a-name").value, $("a-type").value,
+                                      $("a-sub").value, null);
+      const obRaw = $("a-ob").value.trim();
+      if (obRaw && (acc.type === "ASSET" || acc.type === "LIABILITY")) {
+        Books.setOpening(acc.id, Money.parse(obRaw));
+      }
+      $("a-name").value = ""; $("a-ob").value = "";
+      toast("Account added ✓");
+      this.renderMore();
+    } catch (e) { toast(e.message); }
+  },
+  saveOpening() {
+    try {
+      Books.setOpening(+$("ob-acct").value, Money.parse($("ob-amt").value || "0"));
+      $("ob-amt").value = "";
+      toast("Opening balance saved ✓");
+      this.renderMore();
+    } catch (e) { toast(e.message); }
+  },
+
+  // ---------- backup / restore / export ----------
+  async shareOrDownload(filename, mime, content) {
+    const blob = new Blob([content], {type: mime});
+    const file = new File([blob], filename, {type: mime});
+    if (navigator.canShare && navigator.canShare({files: [file]})) {
+      try {
+        await navigator.share({files: [file], title: filename});
+        return true;
+      } catch (e) {
+        if (e.name === "AbortError") return false;
+      }
+    }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    return true;
+  },
+  async backupJson() {
+    const stamp = Books.todayISO();
+    const ok = await this.shareOrDownload(
+      "accounts-backup-" + stamp + ".json", "application/json",
+      JSON.stringify(Books.data, null, 1));
+    if (ok) {
+      Books.data.meta.lastBackupAt = new Date().toISOString();
+      Books.save();
+      toast("Backup ready — save it to Files/iCloud");
+      this.renderMore(); this.renderHome();
+    }
+  },
+  async exportCsv() {
+    await this.shareOrDownload(
+      "phone-transactions-" + Books.todayISO() + ".csv",
+      "text/csv", "﻿" + Books.exportCsv());
+    toast("CSV ready — import it in the PC app");
+  },
+  restoreFile(file) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(reader.result);
+        if (!data || data.version !== 1 || !Array.isArray(data.accounts) ||
+            !Array.isArray(data.txns) || !Array.isArray(data.entries))
+          throw new Error("Not a valid Personal Accounts backup.");
+        if (!confirm("Replace everything on this phone with the backup (" +
+            data.txns.length + " transactions)?")) return;
+        Books.data = data;
+        Books.save();
+        toast("Restored ✓");
+        this.renderAll();
+      } catch (e) { toast(e.message); }
+    };
+    reader.readAsText(file);
+  },
+
+  // ---------- pin ----------
+  togglePin() {
+    const meta = Books.data.meta;
+    if (meta.pin) {
+      const p = prompt("Enter current PIN to remove it:");
+      if (p === null) return;
+      if (p.trim() !== meta.pin) { toast("Wrong PIN"); return; }
+      meta.pin = null; Books.save(); toast("PIN removed");
+    } else {
+      const p = prompt("Choose a 4–8 digit PIN:");
+      if (!p) return;
+      if (!/^\d{4,8}$/.test(p.trim())) { toast("PIN must be 4–8 digits"); return; }
+      meta.pin = p.trim(); Books.save(); toast("PIN set ✓");
+    }
+    this.renderMore();
+  },
+  tryUnlock() {
+    if ($("lockPin").value.trim() === Books.data.meta.pin) {
+      sessionStorage.setItem("pa_unlocked", "1");
+      $("lock").classList.remove("show");
+      $("lockPin").value = "";
+    } else { toast("Wrong PIN"); }
+  },
+
+  eraseAll() {
+    if (!Books.data.txns.length) { toast("Nothing to erase"); return; }
+    if (!confirm("Delete ALL " + Books.data.txns.length +
+        " transactions on this phone? Accounts are kept. " +
+        "Consider saving a backup first.")) return;
+    if (!confirm("Really sure? This cannot be undone.")) return;
+    const n = Books.eraseAll();
+    toast("Erased " + n + " transactions");
+    this.renderAll();
+  },
+
+  // ---------- nav / boot ----------
+  PAGES: ["home", "add", "history", "insights", "more"],
+  current: "home",
+  show(name) {
+    if (!this.PAGES.includes(name)) name = "home";
+    this.current = name;
+    if (location.hash !== "#" + name)
+      history.replaceState(null, "", "#" + name);
+    document.querySelectorAll(".page").forEach(p =>
+      p.classList.remove("active"));
+    $("page-" + name).classList.add("active");
+    document.querySelectorAll("nav button").forEach(b =>
+      b.classList.toggle("on", b.dataset.page === name));
+    this.renderPage(name);
+  },
+  renderPage(name) {
+    try {
+      if (name === "home") this.renderHome();
+      else if (name === "add") { this.renderKindChips(); this.renderForm(); }
+      else if (name === "history") this.renderTxns();
+      else if (name === "insights") this.renderInsights();
+      else if (name === "more") this.renderMore();
+    } catch (e) { toast(e.message); }
+  },
+  renderAll() { this.renderPage(this.current); },
+
+  boot() {
+    Books.load();
+    // app lock
+    if (Books.data.meta.pin && sessionStorage.getItem("pa_unlocked") !== "1") {
+      $("lock").classList.add("show");
+    }
+    // nav
+    document.querySelectorAll("nav button").forEach(b =>
+      b.onclick = () => this.show(b.dataset.page));
+    window.addEventListener("hashchange", () => {
+      const n = location.hash.replace("#", "") || "home";
+      if (n !== this.current) this.show(n);
+    });
+    // add form
+    $("addForm").onsubmit = (e) => { e.preventDefault(); this.saveEntry(); };
+    // history controls
+    document.querySelectorAll("#rangeChips .chip").forEach(c => c.onclick = () => {
+      this.histRange = c.dataset.r;
+      document.querySelectorAll("#rangeChips .chip").forEach(x =>
+        x.classList.toggle("on", x === c));
+      this.renderTxns();
+    });
+    let st;
+    $("searchBox").oninput = () => {
+      clearTimeout(st); st = setTimeout(() => this.renderTxns(), 300);
+    };
+    // insights controls
+    document.querySelectorAll("#insChips .chip").forEach(c => c.onclick = () => {
+      this.insRange = c.dataset.r;
+      document.querySelectorAll("#insChips .chip").forEach(x =>
+        x.classList.toggle("on", x === c));
+      this.renderInsights();
+    });
+    // more controls
+    $("a-type").onchange = () => this.syncSubtypes();
+    $("acctForm").onsubmit = (e) => { e.preventDefault(); this.addAccount(); };
+    $("restoreFile").onchange = (e) => {
+      if (e.target.files[0]) this.restoreFile(e.target.files[0]);
+      e.target.value = "";
+    };
+    // durable storage
+    if (navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().then(p => { this._persisted = p; });
+    }
+    // offline support
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+    this.show(location.hash.replace("#", "") || "home");
+  },
+};
+
+App.boot();
+</script>
+</body>
+</html>
